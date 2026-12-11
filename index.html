@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hot2 (@hot2val) — ¡Dame 2, Uff! | Pedidos Online</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (urbano/street-food) + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandRed: '#C81D11',
+            brandRedDark: '#99140B',
+            brandYellow: '#FACC15',
+            brandYellowLight: '#FEF08A',
+            brandBrown: '#2B0907',
+            brandBrownSoft: '#4A1814',
+            brandCream: '#FFFDF7',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilos personalizados complementarios */
+    body {
+      background-color: #FFFDF7;
+      color: #2B0907;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ocultar scrollbar en pestañas deslizables */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animaciones suaves */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUp {
+      0% { transform: translateY(100%); }
+      100% { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Gradiente banner hero inspirado en las historias de Hot2 */
+    .hot2-hero-bg {
+      background: radial-gradient(circle at 80% 20%, #E02819 0%, #C81D11 55%, #7F1008 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brandYellow selection:text-brandBrown">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2.5 bg-brandBrown text-white px-4 py-3 rounded-2xl shadow-2xl border border-brandYellow/40 text-sm font-medium max-w-[92vw]">
+    <span class="flex items-center justify-center w-6 h-6 rounded-full bg-brandYellow text-brandBrown shrink-0">
+      <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+    </span>
+    <span id="toast-message">¡Listo!</span>
+  </div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-brandCream/95 backdrop-blur-md border-b border-brandBrown/10 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Logo SVG estilo urbano Hot2 -->
+      <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 group shrink-0">
+        <div class="relative flex items-center justify-center bg-brandRed px-3 py-1.5 rounded-2xl border-2 border-brandBrown shadow-[0_3px_0_#2B0907] group-hover:scale-105 transition-transform">
+          <svg class="h-8 w-auto" viewBox="0 0 135 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Hot2 Logo">
+            <!-- Contorno marrón grueso -->
+            <text x="6" y="38" font-family="Fredoka, sans-serif" font-weight="700" font-size="38" fill="#2B0907" stroke="#2B0907" stroke-width="7" stroke-linejoin="round" letter-spacing="-1">hot<tspan fill="#FACC15">2</tspan></text>
+            <!-- Relleno degradado -->
+            <text x="6" y="38" font-family="Fredoka, sans-serif" font-weight="700" font-size="38" fill="#FACC15" letter-spacing="-1">hot<tspan fill="#FF4D2D">2</tspan></text>
+            <!-- Subrayado curvo estilo street food -->
+            <path d="M12 45C42 40 88 40 118 45" stroke="#2B0907" stroke-width="6" stroke-linecap="round"/>
+            <path d="M12 45C42 40 88 40 118 45" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-brandRed">Valencia, VZLA</span>
+          <span class="block text-xs font-medium text-brandBrown/75">Urb. La Viña</span>
+        </div>
+      </a>
+
+      <!-- Buscador rápido (Desktop/Tablet) -->
+      <div class="hidden md:flex flex-1 max-w-md relative">
+        <i data-lucide="search" class="w-4 h-4 text-brandBrown/50 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="search-input-desktop"
+          oninput="handleSearch(this.value)"
+          placeholder="Buscar perro, burger, tequeños, bebida..."
+          class="w-full pl-10 pr-9 py-2 bg-white border border-brandBrown/15 rounded-2xl text-sm focus:outline-none focus:border-brandRed focus:ring-2 focus:ring-brandRed/15 transition"
+        />
+        <button onclick="clearSearch()" id="clear-search-desktop" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-brandBrown/40 hover:text-brandBrown">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Acciones derecha: Horarios + Carrito -->
+      <div class="flex items-center gap-2">
+        <button
+          onclick="openInfoModal()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-brandYellow/30 hover:bg-brandYellow/50 text-brandBrown font-semibold text-xs sm:text-sm transition border border-brandYellow"
+          title="Ver horarios y ubicación"
+        >
+          <i data-lucide="clock" class="w-4 h-4 text-brandRed shrink-0"></i>
+          <span class="hidden sm:inline">Horarios</span>
+          <span id="open-status-dot" class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+        </button>
+
+        <button
+          onclick="openCart()"
+          class="relative flex items-center gap-2 bg-brandRed hover:bg-brandRedDark text-white font-bold px-3.5 sm:px-4 py-2.5 rounded-2xl shadow-[0_3px_0_#2B0907] active:translate-y-0.5 transition text-sm"
+        >
+          <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span id="header-cart-total">$0,00</span>
+          <span id="header-cart-count" class="bg-brandYellow text-brandBrown text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Buscador móvil -->
+    <div class="md:hidden px-4 pb-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-brandBrown/50 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="search-input-mobile"
+          oninput="handleSearch(this.value)"
+          placeholder="¿Qué te provocan hoy? Ej: Polaco, Monster..."
+          class="w-full pl-10 pr-9 py-2 bg-white border border-brandBrown/15 rounded-2xl text-sm focus:outline-none focus:border-brandRed transition"
+        />
+        <button onclick="clearSearch()" id="clear-search-mobile" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-brandBrown/40">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="hot2-hero-bg text-white relative overflow-hidden">
+    <!-- Decoración sutil de fondo -->
+    <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-brandYellow/15 blur-2xl pointer-events-none"></div>
+    <div class="absolute -left-10 -bottom-12 w-64 h-64 rounded-full bg-black/20 blur-2xl pointer-events-none"></div>
+
+    <div class="max-w-5xl mx-auto px-4 py-6 sm:py-9 relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div class="space-y-2 max-w-xl">
+        <div class="inline-flex items-center gap-2 bg-brandYellow text-brandBrown font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+          <span>🔥 ¡DAME 2, UFF! 🥵</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tight">
+          A todos nos gustan <span class="text-brandYellow underline decoration-wavy decoration-brandYellow/60 underline-offset-4">los perros.</span> 😏
+        </h1>
+        <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+          Perros calientes con salchicha Tovar y Plumrose, burgers en pan de batata y desayunos criollos. Arma tu pedido rápido y recíbelo por WhatsApp.
+        </p>
+        <div class="pt-1 flex flex-wrap items-center gap-2 text-xs font-medium text-white/90">
+          <span class="inline-flex items-center gap-1.5 bg-black/25 px-3 py-1.5 rounded-xl">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brandYellow"></i>
+            Urb. La Viña, atrás del C.C. Concepto La Viña
+          </span>
+          <button onclick="openPagoMovilModal()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl transition cursor-pointer">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-brandYellow"></i>
+            Pago Móvil BDV (Tasa BCV)
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta rápida de Turno / Horario -->
+      <div class="w-full md:w-auto bg-brandBrown/60 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-5 text-sm shrink-0">
+        <div class="flex items-center justify-between gap-4 mb-2">
+          <span class="font-bold text-brandYellow uppercase text-xs tracking-wider">Horarios Hot2</span>
+          <button onclick="openInfoModal()" class="text-xs underline text-white/80 hover:text-white">Ver todos</button>
+        </div>
+        <ul class="space-y-1.5 text-xs sm:text-sm text-white/95">
+          <li class="flex items-center justify-between gap-4">
+            <span class="text-brandYellow font-semibold">☀️ Mañana (Jue-Dom):</span>
+            <span>7:00 AM – 12:00 M</span>
+          </li>
+          <li class="flex items-center justify-between gap-4">
+            <span class="text-brandYellow font-semibold">🌙 Lun a Jue:</span>
+            <span>12:00 PM – 10:30 PM</span>
+          </li>
+          <li class="flex items-center justify-between gap-4">
+            <span class="text-brandYellow font-semibold">🔥 Vie y Sáb:</span>
+            <span>12:00 PM – 11:00 PM</span>
+          </li>
+          <li class="flex items-center justify-between gap-4">
+            <span class="text-brandYellow font-semibold">🌆 Domingo tarde:</span>
+            <span>4:00 PM – 10:30 PM</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SELECTOR DE CATEGORÍAS STICKY ==================== -->
+  <nav class="sticky top-[106px] md:top-[69px] z-30 bg-brandCream/95 backdrop-blur-md border-b border-brandBrown/10">
+    <div class="max-w-5xl mx-auto px-4 py-2.5">
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <!-- Renderizado dinámico por JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== CATÁLOGO DE PRODUCTOS ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Banner contextual para Desayunos -->
+    <div id="morning-banner" class="hidden mb-6 bg-brandYellow/25 border-2 border-brandYellow rounded-3xl p-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">☀️</span>
+        <div>
+          <h3 class="font-bold text-brandBrown text-sm sm:text-base">Menú Por la Mañana (Jueves a Domingo)</h3>
+          <p class="text-xs sm:text-sm text-brandBrown/80">Disponible de <strong>7:00 AM a 12:00 M</strong>. ¡Pastelitos crujientes y Orejita Llanera!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor donde se pintan las secciones y tarjetas -->
+    <div id="catalog-container" class="space-y-10"></div>
+
+    <!-- Estado vacío de búsqueda -->
+    <div id="empty-search" class="hidden text-center py-16 px-4">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-brandYellow/30 flex items-center justify-center text-3xl">🌭</div>
+      <h3 class="font-display text-xl font-bold text-brandBrown">No encontramos ese producto</h3>
+      <p class="text-sm text-brandBrown/70 mt-1 mb-4">Prueba buscando otra palabra o revisa todas nuestras categorías.</p>
+      <button onclick="resetFilters()" class="bg-brandRed text-white font-bold px-5 py-2.5 rounded-2xl text-sm shadow-[0_3px_0_#2B0907]">
+        Ver todo el menú
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== BOTÓN FLOTANTE INFERIOR (MOBILE) ==================== -->
+  <div id="mobile-floating-cart" class="fixed bottom-4 inset-x-4 z-30 md:hidden hidden">
+    <button
+      onclick="openCart()"
+      class="w-full bg-brandRed hover:bg-brandRedDark text-white font-bold py-3.5 px-5 rounded-2xl shadow-2xl border-2 border-brandBrown flex items-center justify-between transition active:scale-[0.99]"
+    >
+      <div class="flex items-center gap-2.5">
+        <span id="floating-cart-count" class="bg-brandYellow text-brandBrown font-extrabold text-xs px-2.5 py-1 rounded-xl">0</span>
+        <span class="text-sm">Ver mi pedido</span>
+      </div>
+      <span id="floating-cart-total" class="font-display text-lg text-brandYellow">$0,00</span>
+    </button>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-brandBrown text-white mt-12 border-t-4 border-brandYellow">
+    <div class="max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Columna 1: Marca -->
+      <div class="space-y-3">
+        <div class="inline-flex items-center bg-brandRed px-3 py-1 rounded-2xl border border-brandYellow/40">
+          <span class="font-display text-2xl font-bold text-brandYellow">hot<span class="text-white">2</span></span>
+        </div>
+        <p class="text-sm text-white/80 leading-relaxed">
+          ¡DAME 2, UFF! 🥵 El mejor sabor urbano de Valencia. Perros calientes, burgers con pan de batata y desayunos criollos.
+        </p>
+        <div class="flex items-center gap-3 pt-1">
+          <a
+            href="https://instagram.com/hot2val"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-white/10 hover:bg-brandRed px-3.5 py-2 rounded-2xl text-xs font-semibold transition"
+          >
+            <i data-lucide="instagram" class="w-4 h-4 text-brandYellow"></i>
+            @hot2val
+          </a>
+          <a
+            href="https://wa.me/584144082266"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-2xl text-xs font-semibold transition"
+          >
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            +58 414-408.2266
+          </a>
+        </div>
+      </div>
+
+      <!-- Columna 2: Horarios -->
+      <div class="space-y-2.5">
+        <h4 class="font-display text-lg text-brandYellow">Horarios de Atención</h4>
+        <ul class="text-xs sm:text-sm text-white/85 space-y-1.5">
+          <li><strong>Mañana (Jue a Dom):</strong> 7:00 AM a 12:00 M</li>
+          <li><strong>Tarde (Lun a Jue):</strong> 12:00 PM a 10:30 PM</li>
+          <li><strong>Tarde (Vie y Sáb):</strong> 12:00 PM a 11:00 PM</li>
+          <li><strong>Domingo tarde:</strong> 4:00 PM a 10:30 PM</li>
+        </ul>
+      </div>
+
+      <!-- Columna 3: Ubicación y Pago -->
+      <div class="space-y-3">
+        <h4 class="font-display text-lg text-brandYellow">Ubicación y Pagos</h4>
+        <p class="text-xs sm:text-sm text-white/85 flex items-start gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4 text-brandYellow shrink-0 mt-0.5"></i>
+          <span>Urb. La Viña, atrás del C.C. Concepto La Viña, Valencia, Edo. Carabobo.</span>
+        </p>
+        <button
+          onclick="openPagoMovilModal()"
+          class="w-full flex items-center justify-center gap-2 bg-brandYellow hover:bg-brandYellowLight text-brandBrown font-bold py-2.5 px-4 rounded-2xl text-xs sm:text-sm transition"
+        >
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          Ver datos de Pago Móvil (BDV)
+        </button>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 py-4 text-center text-xs text-white/50 px-4">
+      Hot2 Valencia (@hot2val) • Todos los precios expresados en USD ($). Pagos en Bs a tasa BCV del día.
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: PERSONALIZAR PRODUCTO ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-brandCream w-full sm:max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-brandBrown/15 flex flex-col overflow-hidden animate-slide-up sm:animate-pop">
+      <!-- Cabecera Modal -->
+      <div class="px-5 py-4 bg-white border-b border-brandBrown/10 flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-category-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-brandRed bg-brandRed/10 px-2.5 py-0.5 rounded-full mb-1">Categoría</span>
+          <h3 id="modal-product-name" class="font-display text-2xl font-bold text-brandBrown leading-tight">Nombre del Producto</h3>
+          <p id="modal-product-desc" class="text-xs sm:text-sm text-brandBrown/75 mt-1">Descripción del producto</p>
+        </div>
+        <button onclick="closeProductModal()" class="p-2 rounded-full bg-brandBrown/5 hover:bg-brandBrown/10 text-brandBrown shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Cuerpo Scrolleable -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Sección Variantes (Sola/Con papas, Sabor, Tipo salchicha) -->
+        <div id="modal-variants-section" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 id="modal-variants-title" class="font-bold text-sm text-brandBrown">Elige una opción</h4>
+            <span class="text-[11px] font-bold bg-brandRed text-white px-2 py-0.5 rounded-full">Obligatorio</span>
+          </div>
+          <div id="modal-variants-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Sección Adicionales (Extras) -->
+        <div id="modal-extras-section" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm text-brandBrown">¿Le agregamos adicionales? 🤤</h4>
+            <span class="text-xs text-brandBrown/60">Opcional</span>
+          </div>
+          <div id="modal-extras-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Notas especiales -->
+        <div class="space-y-1.5">
+          <label for="modal-item-note" class="block font-bold text-sm text-brandBrown">Notas para cocina (opcional)</label>
+          <input
+            type="text"
+            id="modal-item-note"
+            placeholder="Ej: Sin cebolla, full salsa de ajo, bien doradito..."
+            class="w-full px-3.5 py-2.5 bg-white border border-brandBrown/15 rounded-2xl text-sm focus:outline-none focus:border-brandRed"
+          />
+        </div>
+      </div>
+
+      <!-- Footer Modal: Cantidad y Botón Agregar -->
+      <div class="p-4 bg-white border-t border-brandBrown/10 flex items-center gap-3">
+        <div class="flex items-center bg-brandCream border border-brandBrown/15 rounded-2xl p-1">
+          <button onclick="changeModalQty(-1)" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-lg text-brandBrown hover:bg-brandBrown/10 transition">-</button>
+          <span id="modal-qty" class="w-8 text-center font-extrabold text-sm">1</span>
+          <button onclick="changeModalQty(1)" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-lg text-brandBrown hover:bg-brandBrown/10 transition">+</button>
+        </div>
+
+        <button
+          onclick="confirmAddToCart()"
+          class="flex-1 bg-brandRed hover:bg-brandRedDark text-white font-bold py-3.5 px-4 rounded-2xl shadow-[0_3px_0_#2B0907] active:translate-y-0.5 transition flex items-center justify-between text-sm sm:text-base"
+        >
+          <span>Agregar al pedido</span>
+          <span id="modal-total-price" class="font-display text-brandYellow">$0,00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: CARRITO Y CHECKOUT ==================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/60 backdrop-blur-xs">
+    <!-- Backdrop clickeable -->
+    <div onclick="closeCart()" class="flex-1"></div>
+
+    <!-- Panel lateral -->
+    <div class="w-full max-w-md bg-brandCream h-full shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <!-- Header Carrito -->
+      <div class="px-5 py-4 bg-brandRed text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-brandYellow"></i>
+          <h3 class="font-display text-xl font-bold">Tu Pedido Hot2</h3>
+        </div>
+        <button onclick="closeCart()" class="p-2 rounded-full bg-black/20 hover:bg-black/30 text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Contenido Scrolleable del Carrito -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Lista de productos -->
+        <div id="cart-items-container" class="space-y-3"></div>
+
+        <!-- Formulario de Entrega y Pago (visible solo si hay ítems) -->
+        <div id="checkout-form-section" class="hidden space-y-5 pt-2 border-t border-brandBrown/10">
+          <!-- Nombre del cliente -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-brandBrown/70 mb-1.5">Tu Nombre</label>
+            <input
+              type="text"
+              id="customer-name"
+              placeholder="Ej: Carlos Pérez"
+              class="w-full px-3.5 py-2.5 bg-white border border-brandBrown/15 rounded-2xl text-sm focus:outline-none focus:border-brandRed"
+            />
+          </div>
+
+          <!-- Tipo de Entrega -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-brandBrown/70 mb-1.5">¿Cómo lo quieres recibir?</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="setDeliveryType('delivery')"
+                id="btn-delivery"
+                class="py-2.5 px-3 rounded-2xl border-2 border-brandRed bg-brandRed/10 text-brandBrown font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="bike" class="w-4 h-4 text-brandRed"></i>
+                Delivery
+              </button>
+              <button
+                type="button"
+                onclick="setDeliveryType('pickup')"
+                id="btn-pickup"
+                class="py-2.5 px-3 rounded-2xl border-2 border-brandBrown/15 bg-white text-brandBrown/70 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+              >
+                <i data-lucide="store" class="w-4 h-4"></i>
+                Retiro en local
+              </button>
+            </div>
+
+            <!-- Campo de dirección para Delivery -->
+            <div id="delivery-address-box" class="mt-2.5">
+              <textarea
+                id="delivery-address"
+                rows="2"
+                placeholder="Escribe tu urbanización, calle, edificio o punto de referencia en Valencia..."
+                class="w-full px-3.5 py-2.5 bg-white border border-brandBrown/15 rounded-2xl text-sm focus:outline-none focus:border-brandRed"
+              ></textarea>
+              <p class="text-[11px] text-brandBrown/60 mt-1">* El costo del delivery se confirma por WhatsApp según la zona.</p>
+            </div>
+
+            <!-- Info retiro en local -->
+            <div id="pickup-info-box" class="hidden mt-2.5 bg-brandYellow/25 border border-brandYellow rounded-2xl p-3 text-xs text-brandBrown">
+              <strong>📍 Punto de retiro:</strong> Urb. La Viña, atrás del C.C. Concepto La Viña, Valencia.
+            </div>
+          </div>
+
+          <!-- Método de Pago -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-brandBrown/70 mb-1.5">Método de Pago</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onclick="setPaymentMethod('Pago Móvil (Tasa BCV)')"
+                data-pay="Pago Móvil (Tasa BCV)"
+                class="pay-btn py-2.5 px-2 rounded-2xl border-2 border-brandRed bg-brandRed/10 text-brandBrown font-bold text-xs text-center transition"
+              >
+                📱 Pago Móvil
+              </button>
+              <button
+                type="button"
+                onclick="setPaymentMethod('Efectivo ($)')"
+                data-pay="Efectivo ($)"
+                class="pay-btn py-2.5 px-2 rounded-2xl border-2 border-brandBrown/15 bg-white text-brandBrown/70 font-bold text-xs text-center transition"
+              >
+                💵 Efectivo $
+              </button>
+              <button
+                type="button"
+                onclick="setPaymentMethod('Zelle')"
+                data-pay="Zelle"
+                class="pay-btn py-2.5 px-2 rounded-2xl border-2 border-brandBrown/15 bg-white text-brandBrown/70 font-bold text-xs text-center transition"
+              >
+                💸 Zelle
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloque destacado de Pago Móvil con Copiar -->
+          <div id="pago-movil-card" class="bg-gradient-to-br from-brandYellow/40 to-brandYellow/20 border-2 border-brandYellow rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="bg-brandRed text-white text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">Datos Pago Móvil</span>
+              <span class="text-xs font-bold text-brandBrown">Pagos a tasa BCV</span>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3 text-xs sm:text-sm space-y-1 font-medium text-brandBrown border border-brandBrown/10">
+              <div class="flex justify-between">
+                <span class="text-brandBrown/65">Banco:</span>
+                <span class="font-bold">Banco de Venezuela (0102)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-brandBrown/65">Cédula:</span>
+                <span class="font-bold">V-18.992.812</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-brandBrown/65">Teléfono:</span>
+                <span class="font-bold">0412-300.6460</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="copyPagoMovil()"
+              class="w-full bg-brandBrown hover:bg-brandBrownSoft text-brandYellow font-bold py-2.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+            >
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              Copiar datos de Pago Móvil
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Carrito: Total y Botón WhatsApp -->
+      <div id="cart-footer" class="hidden p-4 bg-white border-t border-brandBrown/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-brandBrown/75">Subtotal del pedido</span>
+          <span id="drawer-subtotal" class="font-display text-2xl font-bold text-brandBrown">$0,00</span>
+        </div>
+        <button
+          onclick="sendOrderToWhatsApp()"
+          class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-[0_4px_0_#128C7E] active:translate-y-0.5 transition flex items-center justify-center gap-2.5 text-base"
+        >
+          <i data-lucide="send" class="w-5 h-5"></i>
+          Enviar pedido por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HORARIOS Y UBICACIÓN ==================== -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-brandCream w-full max-w-md rounded-3xl shadow-2xl border border-brandBrown/15 overflow-hidden animate-pop">
+      <div class="bg-brandRed text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold">Horarios y Ubicación</h3>
+        <button onclick="closeInfoModal()" class="p-1.5 rounded-full bg-black/20 hover:bg-black/30">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="bg-white rounded-2xl p-4 border border-brandBrown/10 space-y-2">
+          <span class="inline-block bg-brandYellow text-brandBrown font-extrabold text-xs px-2.5 py-0.5 rounded-full">☀️ MAÑANA</span>
+          <div class="flex justify-between font-medium">
+            <span>Jueves a Domingo</span>
+            <span class="font-bold text-brandRed">7:00 AM a 12:00 M</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-brandBrown/10 space-y-2">
+          <span class="inline-block bg-brandRed text-white font-extrabold text-xs px-2.5 py-0.5 rounded-full">🌙 TARDE / NOCHE</span>
+          <div class="flex justify-between font-medium">
+            <span>Lunes a Jueves</span>
+            <span class="font-bold">12:00 PM a 10:30 PM</span>
+          </div>
+          <div class="flex justify-between font-medium">
+            <span>Viernes y Sábado</span>
+            <span class="font-bold">12:00 PM a 11:00 PM</span>
+          </div>
+          <div class="flex justify-between font-medium">
+            <span>Domingo</span>
+            <span class="font-bold">4:00 PM a 10:30 PM</span>
+          </div>
+        </div>
+
+        <div class="bg-brandYellow/25 rounded-2xl p-4 border border-brandYellow space-y-1.5">
+          <h4 class="font-bold text-brandBrown flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-brandRed"></i>
+            ¿Dónde estamos?
+          </h4>
+          <p class="text-xs sm:text-sm text-brandBrown/85">Urb. La Viña, atrás del C.C. Concepto La Viña, Valencia, Venezuela.</p>
+          <p class="text-xs font-bold text-brandRed pt-1">Delivery directo: +58 414-408.2266</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SOLO PAGO MÓVIL ==================== -->
+  <div id="pagomovil-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-brandCream w-full max-w-sm rounded-3xl shadow-2xl border border-brandBrown/15 overflow-hidden animate-pop">
+      <div class="bg-brandYellow text-brandBrown px-5 py-4 flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold">Pago Móvil Hot2</h3>
+        <button onclick="closePagoMovilModal()" class="p-1.5 rounded-full bg-black/10 hover:bg-black/20">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-brandBrown/80 text-center font-medium">Realiza tu transferencia rápida a tasa BCV del día y envía el capture al finalizar tu pedido por WhatsApp.</p>
+        <div class="bg-white rounded-2xl p-4 border border-brandBrown/15 space-y-2.5 text-sm">
+          <div class="flex justify-between border-b border-brandBrown/10 pb-2">
+            <span class="text-brandBrown/60">Banco</span>
+            <span class="font-bold text-brandBrown">Banco de Venezuela</span>
+          </div>
+          <div class="flex justify-between border-b border-brandBrown/10 pb-2">
+            <span class="text-brandBrown/60">Cédula / RIF</span>
+            <span class="font-bold text-brandBrown">V-18.992.812</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-brandBrown/60">Teléfono</span>
+            <span class="font-bold text-brandBrown">0412-300.6460</span>
+          </div>
+        </div>
+        <button
+          onclick="copyPagoMovil()"
+          class="w-full bg-brandRed hover:bg-brandRedDark text-white font-bold py-3 px-4 rounded-2xl shadow-[0_3px_0_#2B0907] flex items-center justify-center gap-2 text-sm transition"
+        >
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          Copiar datos ahora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: DATOS Y LÓGICA ==================== -->
+  <script>
+    // 1. CONFIGURACIÓN DEL NEGOCIO
+    const BUSINESS_CONFIG = {
+      name: "Hot2",
+      whatsapp: "584144082266",
+      pagoMovilText: "Banco de Venezuela (0102)\nC.I: V-18.992.812\nTel: 0412-3006460",
+    };
+
+    // 2. CATEGORÍAS DEL MENÚ
+    const CATEGORIES = [
+      { id: "all", label: "🔥 Todo" },
+      { id: "perros", label: "🌭 Perros y Burritos" },
+      { id: "burgers", label: "🍔 Burgers" },
+      { id: "desayunos", label: "☀️ Desayunos" },
+      { id: "entradas", label: "🧀 Entradas" },
+      { id: "infantil", label: "🍟 Menú Infantil" },
+      { id: "bebidas", label: "🥤 Bebidas" },
+    ];
+
+    // 3. LISTA DE ADICIONALES (EXTRAS)
+    const EXTRAS = [
+      { id: "ext_plumrose", name: "Salchicha Plumrose", price: 1.00 },
+      { id: "ext_tovar", name: "Salchicha Tovar", price: 2.50 },
+      { id: "ext_carne", name: "Carne 150 g. (burger)", price: 2.50 },
+      { id: "ext_pollo", name: "Pollo crispy 150 g.", price: 2.50 },
+      { id: "ext_mechada", name: "Carne mechada 150 g.", price: 2.50 },
+      { id: "ext_tocineta", name: "Tocineta", price: 0.50 },
+      { id: "ext_maiz", name: "Maíz", price: 0.50 },
+      { id: "ext_queso", name: "Queso amarillo", price: 0.50 },
+      { id: "ext_cebolla", name: "Cebolla", price: 0.25 },
+      { id: "ext_cebolla_caram", name: "Cebolla caramelizada", price: 0.25 },
+      { id: "ext_ensalada", name: "Ensalada", price: 0.25 },
+    ];
+
+    // 4. CATÁLOGO COMPLETO DE PRODUCTOS
+    const PRODUCTS = [
+      // --- PERROS Y BURRITOS ---
+      {
+        id: "perro-tradicional",
+        category: "perros",
+        name: "Perro Tradicional",
+        price: 2.50,
+        description: "Salchicha Plumrose, papitas, ensalada, cebolla y salsas.",
+        badge: "Clásico",
+        emoji: "🌭",
+        allowExtras: true,
+      },
+      {
+        id: "perro-especial",
+        category: "perros",
+        name: "Perro Especial",
+        price: 3.00,
+        description: "Salchicha Plumrose, papitas, ensalada, cebolla, salsas, maíz y cremoso queso amarillo.",
+        emoji: "🌭",
+        allowExtras: true,
+      },
+      {
+        id: "hot-bacon",
+        category: "perros",
+        name: "Hot Bacon",
+        price: 3.00,
+        description: "Salchicha Plumrose, salsa de tocineta, papitas, nuestro queso amarillo y tocineta.",
+        badge: "Full Tocineta",
+        emoji: "🥓",
+        allowExtras: true,
+      },
+      {
+        id: "perro-polaco",
+        category: "perros",
+        name: "Perro Polaco",
+        price: 4.00,
+        description: "Salchicha polaca Tovar, ¡la mejor!, papitas, ensalada, cebolla, salsas, maíz y queso amarillo.",
+        badge: "Top Ventas ⭐",
+        emoji: "🌭",
+        allowExtras: true,
+      },
+      {
+        id: "pio-dog",
+        category: "perros",
+        name: "Pio Dog",
+        price: 4.00,
+        description: "Salchicha pavo pollo Tovar, queso amarillo, tocineta, papitas, delicioso trío de salsas y cebolla caramelizada.",
+        emoji: "🌭",
+        allowExtras: true,
+      },
+      {
+        id: "hot-cheese",
+        category: "perros",
+        name: "HotCheese",
+        price: 4.00,
+        description: "Salchicha pavo pollo o polaca Tovar, nuestra deliciosa y secreta salsa 4 quesos, maíz y queso amarillo.",
+        badge: "4 Quesos 🧀",
+        emoji: "🧀",
+        allowExtras: true,
+        variantTitle: "Elige tu salchicha Tovar",
+        variants: [
+          { id: "salchicha_polaca", label: "Salchicha Polaca Tovar", price: 4.00 },
+          { id: "salchicha_pavo", label: "Salchicha Pavo Pollo Tovar", price: 4.00 },
+        ],
+      },
+      {
+        id: "parrillero",
+        category: "perros",
+        name: "Parrillero",
+        price: 4.00,
+        description: "Salchicha polaca Tovar, papitas, un rústico y delicioso aderezo parrillero, coronado con tocineta.",
+        emoji: "🔥",
+        allowExtras: true,
+      },
+      {
+        id: "burrito-apureno",
+        category: "perros",
+        name: "Burrito Apureño",
+        price: 7.00,
+        description: "Pan árabe, 150 gramos de carne mechada de la casa, trío de salsas, lechuga, tomate, queso, huevo y tocineta.",
+        badge: "Resuelve 🔥",
+        emoji: "🌯",
+        allowExtras: true,
+      },
+
+      // --- BURGERS ---
+      {
+        id: "hot-classic",
+        category: "burgers",
+        name: "Hot Classic",
+        price: 5.50,
+        description: "Pan de batata, 150 g. de carne especial de la casa, queso, tocineta crocante y pepinillos. ¡Dell!",
+        emoji: "🍔",
+        allowExtras: true,
+        variantTitle: "Presentación",
+        variants: [
+          { id: "sola", label: "Sola", price: 5.50 },
+          { id: "con_papas", label: "Con papas 🍟", price: 7.00 },
+        ],
+      },
+      {
+        id: "hot-monster",
+        category: "burgers",
+        name: "Hot Monster",
+        price: 7.50,
+        description: "Pan de batata, doble carne de 150 g., tocineta crujiente, doble queso, pepinillos y deliciosa salsa de la casa.",
+        badge: "Doble Carne 🥩",
+        emoji: "🍔",
+        allowExtras: true,
+        variantTitle: "Presentación",
+        variants: [
+          { id: "sola", label: "Sola", price: 7.50 },
+          { id: "con_papas", label: "Con papas 🍟", price: 9.00 },
+        ],
+      },
+      {
+        id: "hot-crispy",
+        category: "burgers",
+        name: "Hot Crispy",
+        price: 6.50,
+        description: "Pan de batata, crujiente pollo crispy de 150 g., cebolla caramelizada, queso cremoso, tocineta y salsa de la casa.",
+        emoji: "🍗",
+        allowExtras: true,
+        variantTitle: "Presentación",
+        variants: [
+          { id: "sola", label: "Sola", price: 6.50 },
+          { id: "con_papas", label: "Con papas 🍟", price: 8.00 },
+        ],
+      },
+
+      // --- DESAYUNOS (POR LA MAÑANA) ---
+      {
+        id: "pastelitos",
+        category: "desayunos",
+        name: "Pastelitos (c/u)",
+        price: 2.00,
+        description: "Crujientes pastelitos recién hechos por la mañana. Elige tu relleno favorito.",
+        badge: "7:00 AM - 12:00 M",
+        emoji: "🥟",
+        allowExtras: false,
+        variantTitle: "Elige el relleno",
+        variants: [
+          { id: "queso", label: "Queso", price: 2.00 },
+          { id: "carne_mechada", label: "Carne mechada", price: 2.00 },
+          { id: "pollo", label: "Pollo", price: 2.00 },
+        ],
+      },
+      {
+        id: "orejita-llanera",
+        category: "desayunos",
+        name: "Orejita Llanera",
+        price: 2.00,
+        description: "Crujiente harina de maíz dulce, rebosada de nuestro queso blanco rallado.",
+        badge: "Especial Mañana ☀️",
+        emoji: "🫓",
+        allowExtras: false,
+      },
+
+      // --- ENTRADAS ---
+      {
+        id: "tequenos-med",
+        category: "entradas",
+        name: "Tequeños med. (x5)",
+        price: 3.50,
+        description: "5 tequeños medianos doraditos y full queso blanco.",
+        emoji: "🧀",
+        allowExtras: false,
+      },
+      {
+        id: "tequenos-gr",
+        category: "entradas",
+        name: "Tequeños gr. (x5)",
+        price: 4.50,
+        description: "5 tequeños grandes extra crujientes rellenos de queso blanco.",
+        emoji: "🧀",
+        allowExtras: false,
+      },
+      {
+        id: "papas-fritas",
+        category: "entradas",
+        name: "Papas fritas",
+        price: 2.50,
+        description: "Ración generosa de papas fritas crujientes.",
+        emoji: "🍟",
+        allowExtras: true,
+      },
+      {
+        id: "mini-pastelitos",
+        category: "entradas",
+        name: "Mini pastelitos (x5)",
+        price: 3.50,
+        description: "5 mini pastelitos crujientes ideales para compartir.",
+        emoji: "🥟",
+        allowExtras: false,
+      },
+
+      // --- MENÚ INFANTIL ---
+      {
+        id: "chickens",
+        category: "infantil",
+        name: "Chickens",
+        price: 5.00,
+        description: "Trocitos de pollo crispy acompañados con papas fritas.",
+        emoji: "🍗",
+        allowExtras: false,
+      },
+      {
+        id: "salchipapas",
+        category: "infantil",
+        name: "Salchipapas",
+        price: 4.00,
+        description: "Papas fritas crujientes con salchichas picadas y salsas.",
+        emoji: "🍟",
+        allowExtras: false,
+      },
+      {
+        id: "caramelos-salados",
+        category: "infantil",
+        name: "Caramelos salados (x8)",
+        price: 4.50,
+        description: "8 rollitos crujientes rellenos de queso derretido.",
+        emoji: "🍬",
+        allowExtras: false,
+      },
+
+      // --- BEBIDAS ---
+      { id: "refresco-355", category: "bebidas", name: "Refresco 355 ml.", price: 1.50, description: "Bien frío.", emoji: "🥤", quickAdd: true },
+      { id: "refresco-lata", category: "bebidas", name: "Refresco de lata", price: 2.00, description: "Lata 355 ml bien fría.", emoji: "🥫", quickAdd: true },
+      { id: "refresco-1lt", category: "bebidas", name: "Refresco 1 lt.", price: 2.50, description: "Botella 1 litro para compartir.", emoji: "🍾", quickAdd: true },
+      { id: "nestea-med", category: "bebidas", name: "Nestea med.", price: 2.50, description: "Té frío refrescante tamaño mediano.", emoji: "🍹", quickAdd: true },
+      { id: "nestea-gde", category: "bebidas", name: "Nestea gde.", price: 3.00, description: "Té frío refrescante tamaño grande.", emoji: "🍹", quickAdd: true },
+      { id: "agua-peq", category: "bebidas", name: "Agua peq.", price: 1.00, description: "Botella de agua mineral.", emoji: "💧", quickAdd: true },
+      { id: "vaso-hielo", category: "bebidas", name: "Vaso con hielo", price: 0.20, description: "Vaso con abundante hielo.", emoji: "🧊", quickAdd: true },
+      { id: "malta-250", category: "bebidas", name: "Malta 250 ml.", price: 1.00, description: "Malta bien fría.", emoji: "🤎", quickAdd: true },
+      { id: "malta-1-5lt", category: "bebidas", name: "Malta 1,5 lt.", price: 3.00, description: "Malta familiar 1,5 litros.", emoji: "🤎", quickAdd: true },
+      { id: "cafe-peq", category: "bebidas", name: "Café peq.", price: 0.50, description: "Café recién colado.", emoji: "☕", quickAdd: true },
+      { id: "cafe-med", category: "bebidas", name: "Café med.", price: 1.00, description: "Café recién colado tamaño mediano.", emoji: "☕", quickAdd: true },
+    ];
+
+    // 5. ESTADO DE LA APLICACIÓN
+    let state = {
+      activeCategory: "all",
+      searchQuery: "",
+      cart: [],
+      deliveryType: "delivery", // 'delivery' | 'pickup'
+      paymentMethod: "Pago Móvil (Tasa BCV)",
+      modalProduct: null,
+      modalVariant: null,
+      modalExtras: [],
+      modalQty: 1,
+    };
+
+    // Cargar carrito guardado si existe
+    try {
+      const savedCart = localStorage.getItem("hot2_cart_v1");
+      if (savedCart) state.cart = JSON.parse(savedCart);
+    } catch (e) {
+      console.warn("No se pudo leer localStorage", e);
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem("hot2_cart_v1", JSON.stringify(state.cart));
+      } catch (e) {}
+    }
+
+    // Formateador de moneda con coma decimal estilo Venezuela/España ($2,50)
+    function formatPrice(num) {
+      return "$" + Number(num).toFixed(2).replace(".", ",");
+    }
+
+    // Notificación Toast
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-message");
+      toastMsg.textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2800);
+    }
+
+    // 6. RENDERIZADO DE PESTAÑAS Y CATÁLOGO
+    function renderCategoryTabs() {
+      const container = document.getElementById("category-tabs");
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = state.activeCategory === cat.id;
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0 ${
+              isActive
+                ? "bg-brandRed text-white shadow-[0_2px_0_#2B0907]"
+                : "bg-white text-brandBrown/80 hover:bg-brandYellow/30 border border-brandBrown/10"
+            }"
+          >
+            ${cat.label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCategory(catId) {
+      state.activeCategory = catId;
+      renderCategoryTabs();
+      renderCatalog();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById("search-input-desktop").value = val;
+      document.getElementById("search-input-mobile").value = val;
+
+      const hasText = val.length > 0;
+      document.getElementById("clear-search-desktop").classList.toggle("hidden", !hasText);
+      document.getElementById("clear-search-mobile").classList.toggle("hidden", !hasText);
+
+      renderCatalog();
+    }
+
+    function clearSearch() {
+      handleSearch("");
+    }
+
+    function resetFilters() {
+      state.activeCategory = "all";
+      clearSearch();
+      renderCategoryTabs();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById("catalog-container");
+      const emptyState = document.getElementById("empty-search");
+      const morningBanner = document.getElementById("morning-banner");
+
+      // Mostrar banner de mañana si está seleccionada esa categoría
+      morningBanner.classList.toggle("hidden", state.activeCategory !== "desayunos");
+
+      // Filtrar productos
+      const filtered = PRODUCTS.filter((p) => {
+        const matchesCat = state.activeCategory === "all" || p.category === state.activeCategory;
+        const matchesSearch =
+          !state.searchQuery ||
+          p.name.toLowerCase().includes(state.searchQuery) ||
+          p.description.toLowerCase().includes(state.searchQuery);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      // Agrupar por categoría para mostrar encabezados limpios
+      const categoriesToRender =
+        state.activeCategory === "all"
+          ? CATEGORIES.filter((c) => c.id !== "all")
+          : CATEGORIES.filter((c) => c.id === state.activeCategory);
+
+      let html = "";
+
+      categoriesToRender.forEach((cat) => {
+        const catProducts = filtered.filter((p) => p.category === cat.id);
+        if (catProducts.length === 0) return;
+
+        html += `
+          <section class="space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-brandBrown/10 pb-2">
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brandBrown">${cat.label}</h2>
+              <span class="text-xs font-bold text-brandBrown/50">${catProducts.length} ${catProducts.length === 1 ? "opción" : "opciones"}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+              ${catProducts.map((p) => renderProductCard(p)).join("")}
+            </div>
+          </section>
+        `;
+      });
+
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function renderProductCard(p) {
+      // Mostrar rango o precio base (ej: Burgers muestran Sola y Con papas)
+      let priceDisplay = `<span class="font-display text-lg sm:text-xl font-bold text-brandRed">${formatPrice(p.price)}</span>`;
+      if (p.variants && p.category === "burgers") {
+        priceDisplay = `
+          <div class="text-right leading-tight">
+            <span class="font-display text-lg font-bold text-brandRed">${formatPrice(p.variants[0].price)}</span>
+            <span class="block text-[11px] font-bold text-brandBrown/70">Con papas ${formatPrice(p.variants[1].price)}</span>
+          </div>
+        `;
+      }
+
+      const actionBtn = p.quickAdd
+        ? `<button onclick="quickAddBeverage('${p.id}')" class="bg-brandYellow hover:bg-brandYellowLight text-brandBrown font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-[0_2px_0_#2B0907] active:translate-y-0.5 transition flex items-center gap-1">
+             <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i> Agregar
+           </button>`
+        : `<button onclick="openProductModal('${p.id}')" class="bg-brandRed hover:bg-brandRedDark text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-[0_2px_0_#2B0907] active:translate-y-0.5 transition flex items-center gap-1">
+             <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i> Elegir
+           </button>`;
+
+      return `
+        <article class="bg-white rounded-3xl p-4 border border-brandBrown/10 shadow-xs hover:shadow-md hover:border-brandRed/30 transition flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1 flex-1">
+              ${p.badge ? `<span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-brandYellow/40 text-brandBrown px-2.5 py-0.5 rounded-full">${p.badge}</span>` : ""}
+              <h3 class="font-display text-lg sm:text-xl font-bold text-brandBrown leading-snug">${p.name}</h3>
+              <p class="text-xs sm:text-sm text-brandBrown/75 leading-relaxed">${p.description}</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-brandCream border border-brandBrown/10 flex items-center justify-center text-2xl shrink-0">
+              ${p.emoji}
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-brandBrown/5 flex items-center justify-between gap-2">
+            ${priceDisplay}
+            ${actionBtn}
+          </div>
+        </article>
+      `;
+    }
+
+    // 7. AGREGAR BEBIDA DIRECTA O ABRIR MODAL DE PERSONALIZACIÓN
+    function quickAddBeverage(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+
+      const existing = state.cart.find((item) => item.uniqueKey === product.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          uniqueKey: product.id,
+          productId: product.id,
+          name: product.name,
+          variantLabel: null,
+          extras: [],
+          note: "",
+          unitPrice: product.price,
+          qty: 1,
+        });
+      }
+
+      saveCart();
+      updateCartUI();
+      showToast(`Agregaste ${product.name} al pedido`);
+    }
+
+    function openProductModal(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+
+      state.modalProduct = product;
+      state.modalVariant = product.variants ? product.variants[0] : null;
+      state.modalExtras = [];
+      state.modalQty = 1;
+
+      // Rellenar cabecera
+      const catObj = CATEGORIES.find((c) => c.id === product.category);
+      document.getElementById("modal-category-badge").textContent = catObj ? catObj.label : "Menú Hot2";
+      document.getElementById("modal-product-name").textContent = product.name;
+      document.getElementById("modal-product-desc").textContent = product.description;
+      document.getElementById("modal-item-note").value = "";
+      document.getElementById("modal-qty").textContent = "1";
+
+      // Renderizar Variantes si existen
+      const variantsSection = document.getElementById("modal-variants-section");
+      const variantsList = document.getElementById("modal-variants-list");
+      if (product.variants && product.variants.length > 0) {
+        variantsSection.classList.remove("hidden");
+        document.getElementById("modal-variants-title").textContent = product.variantTitle || "Elige una opción";
+        renderModalVariants();
+      } else {
+        variantsSection.classList.add("hidden");
+        variantsList.innerHTML = "";
+      }
+
+      // Renderizar Adicionales si aplica
+      const extrasSection = document.getElementById("modal-extras-section");
+      if (product.allowExtras) {
+        extrasSection.classList.remove("hidden");
+        renderModalExtras();
+      } else {
+        extrasSection.classList.add("hidden");
+      }
+
+      updateModalTotal();
+
+      const modal = document.getElementById("product-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById("product-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.modalProduct = null;
+    }
+
+    function renderModalVariants() {
+      const variantsList = document.getElementById("modal-variants-list");
+      variantsList.innerHTML = state.modalProduct.variants
+        .map((v) => {
+          const isSelected = state.modalVariant && state.modalVariant.id === v.id;
+          return `
+            <button
+              type="button"
+              onclick="selectModalVariant('${v.id}')"
+              class="p-3 rounded-2xl border-2 text-left transition flex items-center justify-between ${
+                isSelected
+                  ? "border-brandRed bg-brandRed/10 text-brandBrown font-bold"
+                  : "border-brandBrown/15 bg-white text-brandBrown/80 hover:border-brandBrown/30"
+              }"
+            >
+              <span class="text-xs sm:text-sm">${v.label}</span>
+              <span class="font-display text-sm font-bold text-brandRed">${formatPrice(v.price)}</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function selectModalVariant(variantId) {
+      state.modalVariant = state.modalProduct.variants.find((v) => v.id === variantId);
+      renderModalVariants();
+      updateModalTotal();
+    }
+
+    function renderModalExtras() {
+      const extrasList = document.getElementById("modal-extras-list");
+      extrasList.innerHTML = EXTRAS.map((ext) => {
+        const isChecked = state.modalExtras.some((e) => e.id === ext.id);
+        return `
+          <label
+            onclick="toggleModalExtra('${ext.id}')"
+            class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer transition select-none ${
+              isChecked
+                ? "border-brandRed bg-brandRed/10 text-brandBrown font-semibold"
+                : "border-brandBrown/10 bg-white text-brandBrown/85 hover:bg-brandYellow/10"
+            }"
+          >
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-md border flex items-center justify-center ${
+                isChecked ? "bg-brandRed border-brandRed text-white" : "border-brandBrown/30 bg-white"
+              }">
+                ${isChecked ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ""}
+              </span>
+              <span class="text-xs">${ext.name}</span>
+            </div>
+            <span class="text-xs font-bold text-brandRed">+${formatPrice(ext.price)}</span>
+          </label>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function toggleModalExtra(extraId) {
+      const idx = state.modalExtras.findIndex((e) => e.id === extraId);
+      if (idx > -1) {
+        state.modalExtras.splice(idx, 1);
+      } else {
+        const extraObj = EXTRAS.find((e) => e.id === extraId);
+        if (extraObj) state.modalExtras.push(extraObj);
+      }
+      renderModalExtras();
+      updateModalTotal();
+    }
+
+    function changeModalQty(delta) {
+      state.modalQty = Math.max(1, state.modalQty + delta);
+      document.getElementById("modal-qty").textContent = state.modalQty;
+      updateModalTotal();
+    }
+
+    function getModalUnitPrice() {
+      if (!state.modalProduct) return 0;
+      const base = state.modalVariant ? state.modalVariant.price : state.modalProduct.price;
+      const extrasSum = state.modalExtras.reduce((acc, e) => acc + e.price, 0);
+      return base + extrasSum;
+    }
+
+    function updateModalTotal() {
+      const total = getModalUnitPrice() * state.modalQty;
+      document.getElementById("modal-total-price").textContent = formatPrice(total);
+    }
+
+    function confirmAddToCart() {
+      const p = state.modalProduct;
+      if (!p) return;
+
+      const note = document.getElementById("modal-item-note").value.trim();
+      const variantLabel = state.modalVariant ? state.modalVariant.label : null;
+      const sortedExtras = [...state.modalExtras].sort((a, b) => a.id.localeCompare(b.id));
+      const extrasKey = sortedExtras.map((e) => e.id).join(",");
+      const uniqueKey = `${p.id}|${variantLabel || ""}|${extrasKey}|${note}`;
+      const unitPrice = getModalUnitPrice();
+
+      const existing = state.cart.find((item) => item.uniqueKey === uniqueKey);
+      if (existing) {
+        existing.qty += state.modalQty;
+      } else {
+        state.cart.push({
+          uniqueKey,
+          productId: p.id,
+          name: p.name,
+          variantLabel,
+          extras: sortedExtras,
+          note,
+          unitPrice,
+          qty: state.modalQty,
+        });
+      }
+
+      saveCart();
+      updateCartUI();
+      closeProductModal();
+      showToast(`¡${p.name} agregado al pedido!`);
+    }
+
+    // 8. CARRITO LATERAL Y CHECKOUT
+    function openCart() {
+      const drawer = document.getElementById("cart-drawer");
+      drawer.classList.remove("hidden");
+      drawer.classList.add("flex");
+      updateCartUI();
+    }
+
+    function closeCart() {
+      const drawer = document.getElementById("cart-drawer");
+      drawer.classList.add("hidden");
+      drawer.classList.remove("flex");
+    }
+
+    function updateCartItemQty(index, delta) {
+      if (!state.cart[index]) return;
+      state.cart[index].qty += delta;
+      if (state.cart[index].qty <= 0) {
+        state.cart.splice(index, 1);
+      }
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeCartItem(index) {
+      state.cart.splice(index, 1);
+      saveCart();
+      updateCartUI();
+    }
+
+    function setDeliveryType(type) {
+      state.deliveryType = type;
+      const btnDelivery = document.getElementById("btn-delivery");
+      const btnPickup = document.getElementById("btn-pickup");
+      const addressBox = document.getElementById("delivery-address-box");
+      const pickupBox = document.getElementById("pickup-info-box");
+
+      if (type === "delivery") {
+        btnDelivery.className = "py-2.5 px-3 rounded-2xl border-2 border-brandRed bg-brandRed/10 text-brandBrown font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
+        btnPickup.className = "py-2.5 px-3 rounded-2xl border-2 border-brandBrown/15 bg-white text-brandBrown/70 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
+        addressBox.classList.remove("hidden");
+        pickupBox.classList.add("hidden");
+      } else {
+        btnPickup.className = "py-2.5 px-3 rounded-2xl border-2 border-brandRed bg-brandRed/10 text-brandBrown font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
+        btnDelivery.className = "py-2.5 px-3 rounded-2xl border-2 border-brandBrown/15 bg-white text-brandBrown/70 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition";
+        pickupBox.classList.remove("hidden");
+        addressBox.classList.add("hidden");
+      }
+    }
+
+    function setPaymentMethod(method) {
+      state.paymentMethod = method;
+      document.querySelectorAll(".pay-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-pay") === method;
+        btn.className = isSelected
+          ? "pay-btn py-2.5 px-2 rounded-2xl border-2 border-brandRed bg-brandRed/10 text-brandBrown font-bold text-xs text-center transition"
+          : "pay-btn py-2.5 px-2 rounded-2xl border-2 border-brandBrown/15 bg-white text-brandBrown/70 font-bold text-xs text-center transition";
+      });
+
+      // Mostrar datos de Pago Móvil siempre destacado si elige Pago Móvil
+      const pmCard = document.getElementById("pago-movil-card");
+      pmCard.classList.toggle("hidden", method !== "Pago Móvil (Tasa BCV)");
+    }
+
+    function updateCartUI() {
+      const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+
+      // Header y botón flotante móvil
+      document.getElementById("header-cart-count").textContent = totalQty;
+      document.getElementById("header-cart-total").textContent = formatPrice(subtotal);
+      document.getElementById("floating-cart-count").textContent = totalQty;
+      document.getElementById("floating-cart-total").textContent = formatPrice(subtotal);
+      document.getElementById("drawer-subtotal").textContent = formatPrice(subtotal);
+
+      const floatingBar = document.getElementById("mobile-floating-cart");
+      floatingBar.classList.toggle("hidden", totalQty === 0);
+
+      // Lista en el Drawer
+      const itemsContainer = document.getElementById("cart-items-container");
+      const checkoutForm = document.getElementById("checkout-form-section");
+      const cartFooter = document.getElementById("cart-footer");
+
+      if (state.cart.length === 0) {
+        checkoutForm.classList.add("hidden");
+        cartFooter.classList.add("hidden");
+        itemsContainer.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-brandYellow/30 flex items-center justify-center text-3xl">🌭</div>
+            <h4 class="font-display text-lg font-bold text-brandBrown">Tu pedido está vacío</h4>
+            <p class="text-xs sm:text-sm text-brandBrown/70 mt-1 mb-5">Agrega unos perros, una burger o unos tequeños para empezar.</p>
+            <button onclick="closeCart()" class="bg-brandRed text-white font-bold px-5 py-2.5 rounded-2xl text-sm shadow-[0_3px_0_#2B0907]">
+              Explorar menú
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      checkoutForm.classList.remove("hidden");
+      cartFooter.classList.remove("hidden");
+
+      itemsContainer.innerHTML = state.cart
+        .map((item, idx) => {
+          const extrasText =
+            item.extras && item.extras.length > 0
+              ? `<p class="text-[11px] text-brandRed font-medium mt-0.5">+ ${item.extras.map((e) => e.name).join(", ")}</p>`
+              : "";
+          const variantText = item.variantLabel
+            ? `<span class="inline-block text-[11px] font-bold bg-brandYellow/40 text-brandBrown px-2 py-0.5 rounded-md mt-0.5">${item.variantLabel}</span>`
+            : "";
+          const noteText = item.note
+            ? `<p class="text-[11px] italic text-brandBrown/65 mt-0.5">Nota: "${item.note}"</p>`
+            : "";
+
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border border-brandBrown/10 shadow-2xs flex items-start justify-between gap-3">
+              <div class="flex-1">
+                <h4 class="font-bold text-sm text-brandBrown">${item.name}</h4>
+                ${variantText}
+                ${extrasText}
+                ${noteText}
+                <div class="mt-2 flex items-center gap-2">
+                  <div class="inline-flex items-center bg-brandCream border border-brandBrown/15 rounded-xl">
+                    <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 flex items-center justify-center font-bold text-brandBrown hover:bg-brandBrown/10 rounded-l-xl">-</button>
+                    <span class="w-7 text-center text-xs font-extrabold">${item.qty}</span>
+                    <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 flex items-center justify-center font-bold text-brandBrown hover:bg-brandBrown/10 rounded-r-xl">+</button>
+                  </div>
+                  <button onclick="removeCartItem(${idx})" class="text-xs text-brandBrown/45 hover:text-brandRed p-1" title="Eliminar">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="font-display font-bold text-base text-brandRed">${formatPrice(item.unitPrice * item.qty)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    }
+
+    // 9. COPIAR PAGO MÓVIL (Compatible con iframes y móviles)
+    function copyPagoMovil() {
+      const text = BUSINESS_CONFIG.pagoMovilText;
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("¡Datos de Pago Móvil copiados!");
+      } catch (err) {
+        showToast("Banco de Venezuela • V-18.992.812 • 0412-300.6460");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 10. ENVIAR PEDIDO FORMATEADO A WHATSAPP
+    function sendOrderToWhatsApp() {
+      if (state.cart.length === 0) return;
+
+      const customerName = document.getElementById("customer-name").value.trim();
+      const address = document.getElementById("delivery-address").value.trim();
+
+      if (!customerName) {
+        showToast("Por favor escribe tu nombre para el pedido");
+        document.getElementById("customer-name").focus();
+        return;
+      }
+
+      if (state.deliveryType === "delivery" && !address) {
+        showToast("Escribe tu dirección o referencia para el delivery");
+        document.getElementById("delivery-address").focus();
+        return;
+      }
+
+      const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+
+      let lines = [];
+      lines.push(`🔥 *NUEVO PEDIDO — HOT2 (@hot2val)* 🔥`);
+      lines.push(`👤 *Cliente:* ${customerName}`);
+      lines.push(``);
+      lines.push(`🌭 *DETALLE DEL PEDIDO:*`);
+
+      state.cart.forEach((item) => {
+        const variantStr = item.variantLabel ? ` (${item.variantLabel})` : "";
+        lines.push(`• *${item.qty}x ${item.name}${variantStr}* — ${formatPrice(item.unitPrice * item.qty)}`);
+        if (item.extras && item.extras.length > 0) {
+          lines.push(`   ➕ Adicionales: ${item.extras.map((e) => e.name).join(", ")}`);
+        }
+        if (item.note) {
+          lines.push(`   📝 Nota: ${item.note}`);
+        }
+      });
+
+      lines.push(``);
+      lines.push(`💰 *Subtotal:* ${formatPrice(subtotal)}`);
+      if (state.deliveryType === "delivery") {
+        lines.push(`🛵 *Entrega:* Delivery`);
+        lines.push(`📍 *Dirección:* ${address}`);
+      } else {
+        lines.push(`🏪 *Entrega:* Retiro en local (Urb. La Viña)`);
+      }
+      lines.push(`💳 *Método de pago:* ${state.paymentMethod}`);
+      lines.push(``);
+      lines.push(`¡Dame 2, uff! 🥵`);
+
+      const message = encodeURIComponent(lines.join("\n"));
+      const waUrl = `https://wa.me/${BUSINESS_CONFIG.whatsapp}?text=${message}`;
+
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    // 11. MODALES INFORMATIVOS
+    function openInfoModal() {
+      const m = document.getElementById("info-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      lucide.createIcons();
+    }
+    function closeInfoModal() {
+      const m = document.getElementById("info-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    function openPagoMovilModal() {
+      const m = document.getElementById("pagomovil-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      lucide.createIcons();
+    }
+    function closePagoMovilModal() {
+      const m = document.getElementById("pagomovil-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // INICIALIZACIÓN
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCategoryTabs();
+      renderCatalog();
+      updateCartUI();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
